@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Skill 开关助手 · agy-skill-packer</title>
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --surface-subtle: #fafaf8;
+      --border: #e5e5e0;
+      --border-strong: #d4d4cc;
+      --text: #18181b;
+      --text-muted: #62626a;
+      --text-soft: #8a8a93;
+      --accent: #18181b;
+      --accent-hover: #2f2f35;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-bd: #a7f3d0;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-bd: #bfdbfe;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #b8b8ae;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-danger {
+      color: var(--red);
+      border-color: var(--red-bd);
+      background: var(--red-bg);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+    .btn-success {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Metric strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 860px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .metric-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .metric-foot {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .text-green { color: var(--green); }
+    .text-amber { color: var(--amber); }
+    .text-red { color: var(--red); }
+
+    /* Banners */
+    .banner {
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-warn {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: #78350f;
+    }
+    .banner-danger {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: #991b1b;
+    }
+    .banner-info {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      color: #1e3a8a;
+    }
+    .banner-ok {
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      color: #065f46;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .tab:hover {
+      background: transparent;
+      color: var(--text);
+    }
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+    .tab-badge {
+      background: var(--border);
+      color: var(--text);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .tab.active .tab-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Panel cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+    .pill-on {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: var(--green);
+    }
+    .pill-off {
+      background: #f4f4f5;
+      border-color: #e4e4e7;
+      color: #71717a;
+    }
+    .pill-blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+      color: var(--blue);
+    }
+    .pill-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+      color: var(--amber);
+    }
+
+    .desc {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      user-select: none;
+    }
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      width: 40px;
+      height: 22px;
+      background: #d4d4d8;
+      border-radius: 99px;
+      position: relative;
+      transition: background 0.18s;
+      flex-shrink: 0;
+    }
+    .slider::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s;
+    }
+    .switch input:checked + .slider {
+      background: var(--green);
+    }
+    .switch input:checked + .slider::after {
+      transform: translateX(18px);
+    }
+
+    /* Inputs */
+    input[type="text"], select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+    input[type="text"]:focus, select:focus {
+      outline: 2px solid #18181b22;
+      border-color: var(--accent);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    /* Expandable skill table */
+    .skill-list {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      font-size: 13px;
+    }
+    .skill-row-name {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .skill-row-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 20px 0 10px;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+    .empty-state h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .pack-footer {
+      position: sticky;
+      bottom: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .option-row:last-child { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 17px; }
+    .modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--text-muted); }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 200;
+      background: var(--accent);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      max-width: 420px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--red); }
+    .toast.ok { background: var(--green); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">AG</div>
+        <div>
+          <div class="brand-title" id="brandTitle">Antigravity Skill 开关助手</div>
+          <div class="brand-sub" id="brandSub">把全局散装 Skill / MCP 一键打包成原生可开关插件</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnRefresh" onclick="refreshState()">刷新体检</button>
+        <button id="btnLang" onclick="toggleLang()">EN</button>
+        <button class="btn-danger" id="btnQuit" onclick="quitApp()">退出程序</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <div class="empty-state"><h3>正在扫描本机 Antigravity 环境...</h3></div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBox"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SESSION_TOKEN = "__AGY_CSRF_TOKEN__";
+    let LANG = "__AGY_INITIAL_LANG__" === "zh" ? "zh" : "en";
+    let STATE = null;
+    let ACTIVE_TAB = null;
+    const EXPANDED_PLUGINS = new Set();
+
+    // Draft UI state for Tab 1 (Pack Wizard)
+    let DRAFT = {
+      overrides: {},    // origPluginDir -> { newName, disabled }
+      mcpTarget: {},    // serverName -> pluginDir | ''
+      syncAgents: {},   // agentId -> boolean
+      linkMode: "auto",
+    };
+
+    const I18N = {
+      zh: {
+        brandTitle: "Antigravity Skill 开关助手",
+        brandSub: "把全局散装 Skill / MCP 一键整理成可开关的原生本地插件",
+        refresh: "刷新体检",
+        quit: "退出程序",
+        mLoose: "全局散装 Skill",
+        mLooseClean: "已整洁，无全局堆积",
+        mLooseWait: "建议打包进插件开关",
+        mPlugins: "本地插件开关",
+        mPluginsSub: "{on} 个开启 · {off} 个关闭",
+        mTokens: "起手上下文估算",
+        mTokensOk: "轻量健康（不易截断）",
+        mTokensMid: "偏高，可按需关闭闲置套件",
+        mTokensHigh: "偏重，极易触发 Skill 截断！",
+        mHealth: "跨客户端链接状态",
+        mHealthOk: "全部正常（0 断链）",
+        mHealthBroken: "发现 {n} 个断链待修复",
+        fixLinksBtn: "一键修复 {n} 个断链",
+        tabPack: "一键打包",
+        tabPlugins: "我的插件开关",
+        tabHistory: "环境与一键回滚",
+        packIntroTitle: "为什么打包成插件？",
+        packIntroDesc: "Antigravity 对散装 Skill 没有单个开关，但原生插件自带启停开关（左侧栏 Customizations → Installed）。关闭不需要的套件不会删文件，且完全不占对话上下文；随时支持一键回滚。",
+        packEmptyTitle: "太棒了！当前没有待整理的全局散装 Skill",
+        packEmptyDesc: "你的所有 Skill 都已经整洁地归类在本地插件里了。可以切到「我的插件开关」做日常微调，或以后用 npx skills add 装了新 Skill 再回来点一键归档。",
+        goToPlugins: "查看我的插件开关",
+        pluginNameLabel: "插件名称",
+        defaultOn: "默认开启",
+        defaultOff: "默认关闭",
+        badgeMerge: "合并到已有插件",
+        badgeNew: "新建插件",
+        badgeUi: "UI 生效",
+        badgeExt: "外部/官方受保护",
+        mcpSectionTitle: "可选：顺便把全局 MCP 收进插件开关",
+        mcpKeepGlobal: "保留在全局 mcp_config.json（不动）",
+        mcpBundleTo: "迁入插件：",
+        syncSectionTitle: "可选：为直接读 ~/.agents/skills 的客户端保留镜像",
+        syncHint: "检测到你装了以下工具，如果平时也同时用它们，勾选即可自动建软链同步：",
+        packBtn: "一键打包成插件开关",
+        packing: "正在安全打包...",
+        packSummaryBar: "预计打包 {skills} 个 Skill 到 {plugins} 个插件（中途异常会自动回滚）",
+        noPluginsTitle: "还没有本地插件",
+        noPluginsDesc: "可以先去「一键打包」把全局散装 Skill 自动按套件归类。",
+        btnRename: "改名",
+        btnExpand: "查看 Skills",
+        btnCollapse: "收起",
+        btnUnpack: "拆回全局",
+        btnMove: "移到...",
+        btnRollback: "一键撤销回滚",
+        rolledBackTag: "已回滚",
+        activeTag: "可回滚",
+        partialTag: "异常已回滚",
+        historyTitle: "迁移历史（支持随时无损还原）",
+        historyEmpty: "暂无迁移记录。通过「一键打包」执行后会自动生成回滚清单。",
+        envTitle: "检测到的本机环境",
+        afterPackTitle: "打包完成！如何在反重力里开关？",
+        afterPackBody: "已安全迁移 {skills} 个 Skill（修复 {links} 个跨客户端链接，校验 0 问题）。\n\n接下来只需 3 步：\n1. 重启 Antigravity（或新开一个会话窗口）\n2. 点击左侧栏 Customizations → Installed\n3. 按需一键点 Enable / Disable 即可开关整套工具！",
+        okGotIt: "知道了",
+        cancel: "取消",
+        confirm: "确认执行",
+        renameTitle: "重命名插件",
+        renameDesc: "会同步更新目录名、plugin.json 以及所有伴生 AI 客户端的软链接：",
+        unpackTitle: "确认将插件拆回全局？",
+        unpackDesc: "将把「{name}」里的 {n} 个 Skill 移回 ~/.agents/skills，并还原其附带的 MCP（如有）和跨客户端软链接。",
+        rollbackTitle: "确认回滚本次迁移？",
+        rollbackDesc: "将把编号 {id} 的迁移完整还原到执行前的状态（恢复原路径、MCP 配置与软链接）。",
+        quitTitle: "确定退出程序？",
+        quitDesc: "退出后本地后台服务将关闭，你可以直接关掉这个浏览器标签页。",
+        quitDone: "后台服务已安全关闭，现在可以关闭此浏览器标签页。",
+        uiOverrideNote: "注：该插件在反重力 UI 中已有开关记录，请优先在左侧 Customizations → Installed 切换。",
+      },
+      en: {
+        brandTitle: "Antigravity Skill Packer",
+        brandSub: "Turn global Antigravity skills & MCPs into toggleable native plugins",
+        refresh: "Rescan",
+        quit: "Quit",
+        mLoose: "Loose Global Skills",
+        mLooseClean: "Clean — no global clutter",
+        mLooseWait: "Ready to pack into switches",
+        mPlugins: "Local Plugins",
+        mPluginsSub: "{on} enabled · {off} disabled",
+        mTokens: "Est. Baseline Context",
+        mTokensOk: "Healthy & lightweight",
+        mTokensMid: "Moderate — toggle off unused kits",
+        mTokensHigh: "Heavy — may trigger skill truncation!",
+        mHealth: "Cross-Agent Links",
+        mHealthOk: "All healthy (0 broken)",
+        mHealthBroken: "{n} broken link(s) detected",
+        fixLinksBtn: "Repair {n} Broken Link(s)",
+        tabPack: "One-Click Pack",
+        tabPlugins: "My Plugin Switches",
+        tabHistory: "Environment & Rollback",
+        packIntroTitle: "Why pack into local plugins?",
+        packIntroDesc: "Antigravity gives native plugins built-in Enable/Disable switches under Customizations → Installed. Disabled suites consume zero prompt tokens and never delete your files — and every run is one-click reversible.",
+        packEmptyTitle: "All clean! No loose global skills waiting to be packed",
+        packEmptyDesc: "Your skills are already organized into local plugins. Switch to 'My Plugin Switches' to manage them, or come back after installing new skills.",
+        goToPlugins: "Open My Plugin Switches",
+        pluginNameLabel: "Plugin name",
+        defaultOn: "Start ON",
+        defaultOff: "Start OFF",
+        badgeMerge: "Merge into existing",
+        badgeNew: "New plugin",
+        badgeUi: "UI state",
+        badgeExt: "External / Protected",
+        mcpSectionTitle: "Optional: Bundle global MCP server(s) into plugin switches",
+        mcpKeepGlobal: "Keep global in mcp_config.json",
+        mcpBundleTo: "Bundle into:",
+        syncSectionTitle: "Optional: Mirror links for agents that scan ~/.agents/skills directly",
+        syncHint: "Check any companion tool below if you also want packed skills mirrored into its skills folder:",
+        packBtn: "Pack into Plugin Switches",
+        packing: "Packing safely...",
+        packSummaryBar: "Will pack {skills} skill(s) into {plugins} plugin(s) (auto-rolls back on error)",
+        noPluginsTitle: "No local plugins yet",
+        noPluginsDesc: "Head to 'One-Click Pack' to organize your global skills into toggleable suites.",
+        btnRename: "Rename",
+        btnExpand: "Show Skills",
+        btnCollapse: "Hide",
+        btnUnpack: "Unpack to Global",
+        btnMove: "Move to...",
+        btnRollback: "One-Click Rollback",
+        rolledBackTag: "Rolled back",
+        activeTag: "Reversible",
+        partialTag: "Recovered",
+        historyTitle: "Migration History (One-Click Rollback)",
+        historyEmpty: "No migration history yet. Running 'One-Click Pack' creates a rollback manifest automatically.",
+        envTitle: "Detected Local Environment",
+        afterPackTitle: "Packed! How to toggle in Antigravity",
+        afterPackBody: "Safely packed {skills} skill(s) (repaired {links} cross-agent links, 0 verification issues).\n\nNext 3 steps:\n1. Restart Antigravity (or start a fresh chat)\n2. Open Left Sidebar → Customizations → Installed\n3. Toggle any suite plugin Enable / Disable on demand!",
+        okGotIt: "Got it",
+        cancel: "Cancel",
+        confirm: "Confirm",
+        renameTitle: "Rename Plugin",
+        renameDesc: "Updates directory name, plugin.json, and all companion agent symlinks:",
+        unpackTitle: "Unpack plugin back to global?",
+        unpackDesc: "Moves {n} skill(s) from \"{name}\" back to ~/.agents/skills, restores any bundled MCP, and updates companion links.",
+        rollbackTitle: "Roll back this migration?",
+        rollbackDesc: "Restores run {id} back to its exact pre-migration state (skills, MCP config, and companion links).",
+        quitTitle: "Quit Skill Packer?",
+        quitDesc: "Stops the local background server. You can close this browser tab afterward.",
+        quitDone: "Server stopped cleanly. You may now close this browser tab.",
+        uiOverrideNote: "Note: This plugin has an active UI override in config.json — prefer toggling it in Antigravity UI.",
+      },
+    };
+
+    function t(key, vars = {}) {
+      let s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll("{" + k + "}", String(v));
+      return s;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, kind = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + kind;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = "toast"; }, 3600);
+    }
+
+    async function api(method, url, body) {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Agy-Token": SESSION_TOKEN,
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || "Request failed");
+      }
+      return json;
+    }
+
+    function initDraftFromState(state) {
+      DRAFT.overrides = {};
+      for (const g of state.plan.groups) {
+        DRAFT.overrides[g.pluginDir] = {
+          newName: g.pluginDir,
+          disabled: g.disabled,
+        };
+      }
+      DRAFT.mcpTarget = {};
+      for (const m of state.scan.globalMcpServers) {
+        // Smart default: if a matching plugin exists (e.g. `rea`), pre-select it
+        const match = state.plan.groups.find((g) => g.pluginDir === m.name) ||
+          state.scan.plugins.find((p) => p.dirName === m.name && !p.externalManaged);
+        DRAFT.mcpTarget[m.name] = match ? (match.pluginDir || match.dirName) : "";
+      }
+      DRAFT.syncAgents = {};
+    }
+
+    async function refreshState() {
+      try {
+        const res = await api("GET", "/api/state");
+        STATE = res.data;
+        initDraftFromState(STATE);
+        if (!ACTIVE_TAB) {
+          ACTIVE_TAB = STATE.scan.summary.looseGlobalCount > 0 ? "pack" : "plugins";
+        }
+        render();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function toggleLang() {
+      LANG = LANG === "zh" ? "en" : "zh";
+      render();
+    }
+
+    function setTab(tab) {
+      ACTIVE_TAB = tab;
+      render();
+    }
+
+    function render() {
+      document.getElementById("brandTitle").textContent = t("brandTitle");
+      document.getElementById("brandSub").textContent = t("brandSub");
+      document.getElementById("btnRefresh").textContent = t("refresh");
+      document.getElementById("btnLang").textContent = LANG === "zh" ? "EN" : "中文";
+      document.getElementById("btnQuit").textContent = t("quit");
+
+      if (!STATE) return;
+      const { env, scan, plan, history } = STATE;
+      const sum = scan.summary;
+      const brokenCount = scan.companionBrokenLinks.length;
+      const tokenClass = sum.totalActiveSkills >= 100 ? "text-red" : sum.estimatedCustomBaselineTokens > 6000 ? "text-amber" : "text-green";
+      const tokenFoot = sum.totalActiveSkills >= 100 ? t("mTokensHigh") : sum.estimatedCustomBaselineTokens > 6000 ? t("mTokensMid") : t("mTokensOk");
+
+      let html = `
+        <section class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">${esc(t("mLoose"))}</div>
+            <div class="metric-value ${sum.looseGlobalCount > 0 ? "text-amber" : "text-green"}">${sum.looseGlobalCount}</div>
+            <div class="metric-foot">${esc(sum.looseGlobalCount > 0 ? t("mLooseWait") : t("mLooseClean"))}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">${esc(t("mPlugins"))}</div>
+            <div class="metric-value">${sum.pluginCount}</div>
+            <div class="metric-foot">${esc(t("mPluginsSub", { on: sum.enabledPluginCount, off: sum.pluginCount - sum.enabledPluginCount }))}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">${esc(t("mTokens"))}</div>
+            <div class="metric-value ${tokenClass}">~${sum.estimatedCustomBaselineTokens.toLocaleString()}</div>
+            <div class="metric-foot">${esc(tokenFoot)}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">${esc(t("mHealth"))}</div>
+            <div class="metric-value ${brokenCount > 0 ? "text-red" : "text-green"}">${brokenCount === 0 ? "OK" : brokenCount}</div>
+            <div class="metric-foot">${esc(brokenCount === 0 ? t("mHealthOk") : t("mHealthBroken", { n: brokenCount }))}</div>
+          </div>
+        </section>
+      `;
+
+      if (brokenCount > 0) {
+        html += `
+          <div class="banner banner-danger">
+            <div><strong>!</strong> ${esc(t("mHealthBroken", { n: brokenCount }))}</div>
+            <button class="btn-danger" onclick="doRepairLinks()">${esc(t("fixLinksBtn", { n: brokenCount }))}</button>
+          </div>
+        `;
+      }
+
+      if (plan.marketplaceCollisionsAvoided && plan.marketplaceCollisionsAvoided.length > 0) {
+        const list = plan.marketplaceCollisionsAvoided.map((x) => `${x.original} → ${x.redirectedTo}`).join(", ");
+        html += `<div class="banner banner-warn"><div>${esc(LANG === "zh" ? "已自动避让同名官方/外部插件：" : "Protected external plugin collision avoided: ")}${esc(list)}</div></div>`;
+      }
+
+      html += `
+        <nav class="tabs">
+          <button class="tab ${ACTIVE_TAB === "pack" ? "active" : ""}" onclick="setTab('pack')">
+            ${esc(t("tabPack"))} <span class="tab-badge">${sum.looseGlobalCount}</span>
+          </button>
+          <button class="tab ${ACTIVE_TAB === "plugins" ? "active" : ""}" onclick="setTab('plugins')">
+            ${esc(t("tabPlugins"))} <span class="tab-badge">${sum.pluginCount}</span>
+          </button>
+          <button class="tab ${ACTIVE_TAB === "history" ? "active" : ""}" onclick="setTab('history')">
+            ${esc(t("tabHistory"))} <span class="tab-badge">${history.length}</span>
+          </button>
+        </nav>
+      `;
+
+      if (ACTIVE_TAB === "pack") html += renderPackTab(scan, plan);
+      else if (ACTIVE_TAB === "plugins") html += renderPluginsTab(scan);
+      else html += renderHistoryTab(env, scan, history);
+
+      document.getElementById("app").innerHTML = html;
+    }
+
+    function renderPackTab(scan, plan) {
+      if (plan.groups.length === 0 && scan.globalMcpServers.length === 0) {
+        return `
+          <div class="empty-state">
+            <h3>${esc(t("packEmptyTitle"))}</h3>
+            <p>${esc(t("packEmptyDesc"))}</p>
+            <button class="btn-primary" onclick="setTab('plugins')">${esc(t("goToPlugins"))}</button>
+          </div>
+        `;
+      }
+
+      let out = `
+        <div class="banner banner-info">
+          <div><strong>${esc(t("packIntroTitle"))}</strong> ${esc(t("packIntroDesc"))}</div>
+        </div>
+      `;
+
+      for (const g of plan.groups) {
+        const ov = DRAFT.overrides[g.pluginDir] || { newName: g.pluginDir, disabled: g.disabled };
+        const chips = g.skills.slice(0, 12).map((s) => `<span class="chip">${esc(s.folderName)}</span>`).join("");
+        const more = g.skills.length > 12 ? `<span class="chip">+${g.skills.length - 12} more</span>` : "";
+
+        out += `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-row">
+                ${
+                  g.isExisting
+                    ? `<span class="card-title">${esc(g.pluginDir)}</span>`
+                    : `<label class="mono">${esc(t("pluginNameLabel"))}:</label>
+                       <input type="text" value="${esc(ov.newName)}" oninput="DRAFT.overrides['${esc(g.pluginDir)}'].newName = this.value" />`
+                }
+                <span class="pill ${g.isExisting ? "pill-blue" : "pill-warn"}">${esc(g.isExisting ? t("badgeMerge") : t("badgeNew"))}</span>
+                <span class="pill">+${g.skills.length} skills</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${!ov.disabled ? "checked" : ""} onchange="DRAFT.overrides['${esc(g.pluginDir)}'].disabled = !this.checked; render();" />
+                <span class="slider"></span>
+                <span>${esc(!ov.disabled ? t("defaultOn") : t("defaultOff"))}</span>
+              </label>
+            </div>
+            <div class="chips">${chips}${more}</div>
+          </div>
+        `;
+      }
+
+      // Optional Global MCP bundling section
+      if (scan.globalMcpServers.length > 0) {
+        const targetOptions = [
+          ...plan.groups.map((g) => DRAFT.overrides[g.pluginDir]?.newName || g.pluginDir),
+          ...scan.plugins.filter((p) => !p.externalManaged).map((p) => p.dirName),
+        ];
+        const uniqueTargets = [...new Set(targetOptions)];
+        let rows = "";
+        for (const m of scan.globalMcpServers) {
+          const selected = DRAFT.mcpTarget[m.name] || "";
+          const opts = [`<option value="">${esc(t("mcpKeepGlobal"))}</option>`];
+          for (const tgt of [...new Set([...uniqueTargets, m.name])]) {
+            opts.push(`<option value="${esc(tgt)}" ${selected === tgt ? "selected" : ""}>${esc(t("mcpBundleTo"))} ${esc(tgt)}</option>`);
+          }
+          rows += `
+            <div class="option-row">
+              <div>
+                <strong>${esc(m.name)}</strong>
+                <span class="mono" style="margin-left:8px;">${m.cachedToolCount > 0 ? m.cachedToolCount + " tools" : esc(m.transport)}</span>
+              </div>
+              <select onchange="DRAFT.mcpTarget['${esc(m.name)}'] = this.value">${opts.join("")}</select>
+            </div>
+          `;
+        }
+        out += `
+          <div class="card">
+            <div class="card-title" style="margin-bottom:6px;">${esc(t("mcpSectionTitle"))}</div>
+            ${rows}
+          </div>
+        `;
+      }
+
+      // Optional --sync-agent section
+      if (scan.directAgentsScannersPresent.length > 0 && plan.groups.length > 0) {
+        let checks = "";
+        for (const a of scan.directAgentsScannersPresent) {
+          const checked = Boolean(DRAFT.syncAgents[a.id]);
+          checks += `
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="DRAFT.syncAgents['${esc(a.id)}'] = this.checked" />
+              <strong>${esc(a.name)}</strong> <span class="mono">(${esc(a.skillsDir)})</span>
+            </label>
+          `;
+        }
+        out += `
+          <div class="card">
+            <div class="card-title">${esc(t("syncSectionTitle"))}</div>
+            <div class="desc" style="margin-bottom:10px;">${esc(t("syncHint"))}</div>
+            <div>${checks}</div>
+          </div>
+        `;
+      }
+
+      out += `
+        <div class="pack-footer">
+          <div style="font-size:13px;color:var(--text-muted);">
+            ${esc(t("packSummaryBar", { skills: plan.totalSkillsToPack, plugins: plan.groups.length }))}
+          </div>
+          <button class="btn-primary" id="btnRunPack" onclick="doPack()">${esc(t("packBtn"))}</button>
+        </div>
+      `;
+      return out;
+    }
+
+    function renderPluginsTab(scan) {
+      if (scan.plugins.length === 0) {
+        return `
+          <div class="empty-state">
+            <h3>${esc(t("noPluginsTitle"))}</h3>
+            <p>${esc(t("noPluginsDesc"))}</p>
+          </div>
+        `;
+      }
+
+      const localTargets = scan.plugins.filter((p) => !p.externalManaged).map((p) => p.dirName);
+      let out = "";
+
+      for (const p of scan.plugins) {
+        const isExpanded = EXPANDED_PLUGINS.has(p.dirName);
+        const mcpPills = (p.mcpDetails || [])
+          .map((m) => `<span class="pill pill-blue">MCP: ${esc(m.name)}${m.cachedToolCount ? ` (${m.cachedToolCount}t)` : ""}</span>`)
+          .join("");
+
+        let skillRows = "";
+        if (isExpanded) {
+          skillRows = `<div class="skill-list">` + p.skills.map((s) => {
+            const moveSelect = !p.externalManaged
+              ? `<select onchange="if(this.value){ doMoveSkill('${esc(s.folderName)}', this.value); this.value=''; }">
+                   <option value="">${esc(t("btnMove"))}</option>
+                   ${localTargets.filter((x) => x !== p.dirName).map((x) => `<option value="${esc(x)}">→ ${esc(x)}</option>`).join("")}
+                 </select>`
+              : "";
+            return `
+              <div class="skill-row">
+                <span class="skill-row-name">${esc(s.folderName)}</span>
+                <div class="skill-row-meta">
+                  <span class="mono">~${s.estimatedTokens} tok</span>
+                  ${moveSelect}
+                </div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+        }
+
+        out += `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-row">
+                <span class="pill ${p.disabled ? "pill-off" : "pill-on"}">${p.disabled ? "OFF" : "ON"}</span>
+                <span class="card-title">${esc(p.displayName)}</span>
+                <span class="mono">${esc(p.dirName)}</span>
+                <span class="pill">${p.skills.length} skills · ~${p.estimatedTokens} tok</span>
+                ${mcpPills}
+                ${p.uiOverride ? `<span class="pill pill-blue">${esc(t("badgeUi"))}</span>` : ""}
+                ${p.externalManaged ? `<span class="pill pill-warn">${esc(t("badgeExt"))}</span>` : ""}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${!p.externalManaged ? `
+                  <label class="switch" title="${esc(p.uiOverride ? t("uiOverrideNote") : "")}">
+                    <input type="checkbox" ${!p.disabled ? "checked" : ""} onchange="doTogglePlugin('${esc(p.dirName)}', this.checked, ${p.uiOverride})" />
+                    <span class="slider"></span>
+                  </label>
+                  <button class="btn-sm" onclick="openRenameModal('${esc(p.dirName)}')">${esc(t("btnRename"))}</button>
+                ` : ""}
+                <button class="btn-sm" onclick="toggleExpand('${esc(p.dirName)}')">${esc(isExpanded ? t("btnCollapse") : t("btnExpand"))}</button>
+                ${!p.externalManaged ? `
+                  <button class="btn-sm btn-danger" onclick="openUnpackModal('${esc(p.dirName)}', ${p.skills.length})">${esc(t("btnUnpack"))}</button>
+                ` : ""}
+              </div>
+            </div>
+            ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
+            ${skillRows}
+          </div>
+        `;
+      }
+      return out;
+    }
+
+    function renderHistoryTab(env, scan, history) {
+      let histHtml = "";
+      if (history.length === 0) {
+        histHtml = `<div class="card"><div class="desc">${esc(t("historyEmpty"))}</div></div>`;
+      } else {
+        histHtml = history.map((h) => {
+          const pill = h.rolledBack
+            ? `<span class="pill pill-off">${esc(h.partialFailure ? t("partialTag") : t("rolledBackTag"))}</span>`
+            : `<span class="pill pill-on">${esc(t("activeTag"))}</span>`;
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-row">
+                  ${pill}
+                  <span class="card-title mono">${esc(h.runId)}</span>
+                  <span class="pill">${h.skillCount} skills · ${h.mcpCount} MCP · ${h.linkCount} links</span>
+                </div>
+                ${!h.rolledBack ? `<button class="btn-sm btn-danger" onclick="openRollbackModal('${esc(h.runId)}')">${esc(t("btnRollback"))}</button>` : ""}
+              </div>
+              <div class="desc mono">${esc(h.createdAt)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const activeAgents = env.companionAgents.filter((a) => a.exists);
+      return `
+        <div class="section-title">${esc(t("historyTitle"))}</div>
+        ${histHtml}
+        <div class="section-title">${esc(t("envTitle"))}</div>
+        <div class="card">
+          <div class="option-row"><span>OS / Node</span><span class="mono">${esc(env.platform)} / ${esc(env.nodeVersion)}</span></div>
+          <div class="option-row"><span>Plugins Dir</span><span class="mono">${esc(env.paths.pluginsDir)}</span></div>
+          <div class="option-row"><span>Global MCP</span><span class="mono">${esc(env.paths.mcpConfigFile)}</span></div>
+          <div class="option-row">
+            <span>Companion AI Agents</span>
+            <span class="mono">${activeAgents.length ? activeAgents.map((a) => esc(a.name)).join(", ") : "-"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleExpand(dirName) {
+      if (EXPANDED_PLUGINS.has(dirName)) EXPANDED_PLUGINS.delete(dirName);
+      else EXPANDED_PLUGINS.add(dirName);
+      render();
+    }
+
+    // Actions
+    async function doPack() {
+      const btn = document.getElementById("btnRunPack");
+      if (btn) { btn.disabled = true; btn.textContent = t("packing"); }
+      try {
+        const bundleMcps = Object.entries(DRAFT.mcpTarget)
+          .filter(([, pluginName]) => Boolean(pluginName))
+          .map(([serverName, pluginName]) => ({ serverName, pluginName }));
+        const syncAgents = Object.entries(DRAFT.syncAgents)
+          .filter(([, on]) => on)
+          .map(([id]) => id);
+
+        const res = await api("POST", "/api/pack", {
+          groupOverrides: DRAFT.overrides,
+          bundleMcps,
+          syncAgents,
+          linkMode: DRAFT.linkMode,
+        });
+        STATE = res.state;
+        initDraftFromState(STATE);
+        ACTIVE_TAB = "plugins";
+        render();
+
+        if (res.result) {
+          const body = t("afterPackBody", {
+            skills: res.result.manifest.skillOps.length,
+            links: res.result.manifest.repairedLinks.length,
+          });
+          openInfoModal(t("afterPackTitle"), body);
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+        render();
+      }
+    }
+
+    async function doTogglePlugin(pluginDir, enabled, hadUiOverride) {
+      try {
+        const res = await api("POST", "/api/toggle", { pluginDir, enabled });
+        STATE = res.state;
+        render();
+        showToast(
+          hadUiOverride ? t("uiOverrideNote") : `${pluginDir} → ${enabled ? "ON" : "OFF"}`,
+          hadUiOverride ? "" : "ok"
+        );
+      } catch (err) {
+        showToast(err.message, "error");
+        render();
+      }
+    }
+
+    async function doMoveSkill(skillName, targetPlugin) {
+      try {
+        const res = await api("POST", "/api/move", { skillName, targetPlugin });
+        STATE = res.state;
+        render();
+        showToast(`${skillName} → ${targetPlugin}`, "ok");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function doRepairLinks() {
+      try {
+        const res = await api("POST", "/api/repair-links", {});
+        STATE = res.state;
+        render();
+        showToast(`${LANG === "zh" ? "已修复断链：" : "Repaired links: "}${res.result.repaired.length}`, "ok");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Modals
+    function openModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+    function openInfoModal(title, bodyText) {
+      openModal(`
+        <h3>${esc(title)}</h3>
+        <p style="white-space:pre-line;">${esc(bodyText)}</p>
+        <div class="modal-actions">
+          <button class="btn-primary" onclick="closeModal()">${esc(t("okGotIt"))}</button>
+        </div>
+      `);
+    }
+
+    function openRenameModal(oldDir) {
+      const found = STATE?.scan?.plugins?.find((p) => p.dirName === oldDir);
+      const oldDisplay = found ? found.displayName : oldDir;
+      openModal(`
+        <h3>${esc(t("renameTitle"))}</h3>
+        <p>${esc(t("renameDesc"))}</p>
+        <input type="text" id="renameInput" value="${esc(oldDisplay)}" style="width:100%;" />
+        <div class="modal-actions">
+          <button onclick="closeModal()">${esc(t("cancel"))}</button>
+          <button class="btn-primary" onclick="submitRename('${esc(oldDir)}')">${esc(t("confirm"))}</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById("renameInput")?.select(), 40);
+    }
+
+    async function submitRename(oldDir) {
+      const val = document.getElementById("renameInput")?.value?.trim();
+      if (!val) return;
+      try {
+        const res = await api("POST", "/api/rename", { oldName: oldDir, newName: val, displayName: val });
+        STATE = res.state;
+        closeModal();
+        render();
+        showToast(`${oldDir} → ${res.result.newDirName}`, "ok");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function openUnpackModal(dirName, count) {
+      openModal(`
+        <h3>${esc(t("unpackTitle"))}</h3>
+        <p>${esc(t("unpackDesc", { name: dirName, n: count }))}</p>
+        <div class="modal-actions">
+          <button onclick="closeModal()">${esc(t("cancel"))}</button>
+          <button class="btn-danger" onclick="submitUnpack('${esc(dirName)}')">${esc(t("confirm"))}</button>
+        </div>
+      `);
+    }
+
+    async function submitUnpack(dirName) {
+      try {
+        const res = await api("POST", "/api/unpack", { pluginDir: dirName });
+        STATE = res.state;
+        initDraftFromState(STATE);
+        closeModal();
+        render();
+        showToast(`${dirName} unpacked (${res.result.unpackedSkills} skills)`, "ok");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function openRollbackModal(runId) {
+      openModal(`
+        <h3>${esc(t("rollbackTitle"))}</h3>
+        <p>${esc(t("rollbackDesc", { id: runId }))}</p>
+        <div class="modal-actions">
+          <button onclick="closeModal()">${esc(t("cancel"))}</button>
+          <button class="btn-danger" onclick="submitRollback('${esc(runId)}')">${esc(t("confirm"))}</button>
+        </div>
+      `);
+    }
+
+    async function submitRollback(runId) {
+      try {
+        const res = await api("POST", "/api/rollback", { runId });
+        STATE = res.state;
+        initDraftFromState(STATE);
+        closeModal();
+        render();
+        showToast(`Rolled back ${runId}`, "ok");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function quitApp() {
+      openModal(`
+        <h3>${esc(t("quitTitle"))}</h3>
+        <p>${esc(t("quitDesc"))}</p>
+        <div class="modal-actions">
+          <button onclick="closeModal()">${esc(t("cancel"))}</button>
+          <button class="btn-danger" onclick="submitQuit()">${esc(t("quit"))}</button>
+        </div>
+      `);
+    }
+
+    async function submitQuit() {
+      try {
+        await api("POST", "/api/shutdown", {});
+      } catch {}
+      closeModal();
+      document.getElementById("app").innerHTML = `<div class="empty-state"><h3>${esc(t("quitDone"))}</h3></div>`;
+    }
+
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    refreshState();
+  </script>
+</body>
+</html>

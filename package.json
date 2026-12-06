@@ -1,0 +1,44 @@
+{
+  "name": "agy-skill-packer",
+  "version": "0.1.0",
+  "description": "Detect, audit, and pack global Antigravity skills & MCP servers into toggleable native local plugins — with automatic cross-agent link repair and rollback.",
+  "type": "module",
+  "bin": {
+    "agy-skill-packer": "./bin/agy-skill-packer.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/agy-skill-packer.mjs ui",
+    "test": "node --test ./test/packer.test.mjs",
+    "build:exe": "node ./scripts/build-exe.mjs"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "antigravity",
+    "agy",
+    "agent-skills",
+    "mcp",
+    "plugin",
+    "context-optimization",
+    "claude-code",
+    "codex",
+    "cli"
+  ],
+  "homepage": "https://github.com/Hjh-12138/agy-skill-packer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hjh-12138/agy-skill-packer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Hjh-12138/agy-skill-packer/issues"
+  },
+  "license": "MIT"
+}
